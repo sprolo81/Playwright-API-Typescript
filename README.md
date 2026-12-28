@@ -1,6 +1,6 @@
 # Playwright API Testing - TypeScript
 
-Framework TypeScript equivalente al proyecto JavaScript original. Incluye Playwright API testing, configuración por variables de entorno, autenticación Bearer opcional, Allure, reporte HTML y GitHub Actions.
+Pruebas de API con Playwright y TypeScript. El test actual valida el inicio de sesión mediante `POST /api/v1/auth/login`.
 
 ## Requisitos
 
@@ -13,16 +13,14 @@ Framework TypeScript equivalente al proyecto JavaScript original. Incluye Playwr
 npm install
 ```
 
-Copia `.env.example` a `.env` y configura:
+Crea un archivo `.env` en la raíz del proyecto con las credenciales de prueba:
 
 ```env
-API_TOKEN=your_token_here
-API_BASE_URL=https://jsonplaceholder.typicode.com
+AUTH_EMAIL=your_email@example.com
+AUTH_PASSWORD=your_password_here
 ```
 
-No subas `.env` al repositorio. El archivo está incluido en `.gitignore`.
-
-> JSONPlaceholder es una API pública de demostración y no valida el token. Para probar autenticación real, reemplaza `API_BASE_URL` por la URL de tu API y configura un token válido.
+No subas `.env` al repositorio. Está excluido mediante `.gitignore`.
 
 ## Ejecutar
 
@@ -40,6 +38,8 @@ Playwright genera el reporte HTML en `playwright-report/`. Allure guarda los res
 npm run report
 ```
 
+El test envía las credenciales al endpoint configurado en `tests/api.spec.ts` y comprueba que la respuesta sea HTTP 200 y JSON.
+
 ## Estructura
 
 ```text
@@ -49,7 +49,6 @@ playwright-api-typescript-env-auth/
 │       └── playwright.yml
 ├── tests/
 │   └── api.spec.ts
-├── .env.example
 ├── .gitignore
 ├── package.json
 ├── playwright.config.ts
@@ -57,21 +56,11 @@ playwright-api-typescript-env-auth/
 └── tsconfig.json
 ```
 
-## ¿Qué cambió respecto a JavaScript?
-
-- `playwright.config.js` pasa a `playwright.config.ts`, con `import` y `export default`.
-- `tests/api.spec.js` pasa a `tests/api.spec.ts`.
-- Se agrega `tsconfig.json` con `strict: true` y el comando `npm run typecheck`.
-- Se tipa la respuesta del endpoint mediante la interfaz `Post`.
-- La cabecera `Authorization: Bearer ...` se agrega cuando `API_TOKEN` está configurado.
-- Se agrega `.env.example`; no se distribuyen credenciales reales.
-- El workflow de GitHub Actions valida tipos antes de ejecutar las pruebas. Para API testing no es necesario instalar navegadores.
-
 ## Variables en GitHub Actions
 
 En **Settings → Secrets and variables → Actions**, crea:
 
-- `API_BASE_URL`
-- `API_TOKEN` (si tu API requiere autenticación)
+- `AUTH_EMAIL`
+- `AUTH_PASSWORD`
 
-El workflow las inyecta durante la ejecución; no es necesario guardar `.env` en GitHub.
+El workflow las inyecta durante la ejecución; no guardes `.env` ni credenciales en el repositorio.
