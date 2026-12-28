@@ -1,0 +1,21 @@
+{
+  "name": "playwright-api-typescript-env-auth",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:api": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:debug": "playwright test --debug",
+    "typecheck": "tsc --noEmit",
+    "report": "allure generate ./allure-results --clean -o ./allure-report && allure open ./allure-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^22.15.0",
+    "allure-commandline": "^2.33.0",
+    "allure-playwright": "^3.2.1",
+    "dotenv": "^16.5.0",
+    "typescript": "^5.8.3"
+  }
+}
