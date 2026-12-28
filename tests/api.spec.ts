@@ -1,25 +1,23 @@
 import { test, expect } from '@playwright/test';
 
-interface Post {
-  userId: number;
-  id: number;
-  title: string;
-  body: string;
-}
+test('POST /api/v1/auth/login should authenticate successfully', async ({ request }) => {
+  const email = process.env.AUTH_EMAIL;
+  const password = process.env.AUTH_PASSWORD;
 
-test('GET /posts/1 should return a valid post', async ({ request }) => {
-  const response = await request.get('/posts/1');
+  if (!email || !password) {
+    throw new Error('AUTH_EMAIL and AUTH_PASSWORD must be set in .env');
+  }
+
+  const response = await request.post(
+    'https://api-production-0475e4e4.up.railway.app/api/v1/auth/login',
+    {
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      data: { email, password },
+    },
+  );
 
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/json');
-
-  const body = (await response.json()) as Post;
-
-  expect(body).toMatchObject({
-    id: 1,
-  });
-  expect(typeof body.userId).toBe('number');
-  expect(typeof body.title).toBe('string');
-  expect(body.title.length).toBeGreaterThan(0);
-  expect(typeof body.body).toBe('string');
 });
