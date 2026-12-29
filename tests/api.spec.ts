@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type APIRequestContext } from '@playwright/test';
 
-test('POST /api/v1/auth/login should authenticate successfully', async ({ request }) => {
+async function loginAndGetToken(request: APIRequestContext): Promise<string> {
   const email = process.env.AUTH_EMAIL;
   const password = process.env.AUTH_PASSWORD;
 
@@ -8,40 +8,48 @@ test('POST /api/v1/auth/login should authenticate successfully', async ({ reques
     throw new Error('AUTH_EMAIL and AUTH_PASSWORD must be set in .env');
   }
 
-  const response = await request.post(
-    'https://api-production-0475e4e4.up.railway.app/api/v1/auth/login',
-    {
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      data: { email, password },
+  const response = await request.post('/api/v1/auth/login', {
+    headers: {
+      'Content-Type': 'application/json',
     },
-  );
+    data: { email, password },
+  });
 
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/json');
+
+  const body: unknown = await response.json();
+  if (
+    typeof body !== 'object' ||
+    body === null ||
+    !('accessToken' in body) ||
+    typeof body.accessToken !== 'string' ||
+    body.accessToken.length === 0
+  ) {
+    throw new Error('Login response must include a non-empty "accessToken" string');
+  }
+
+  return body.accessToken;
+}
+
+test('POST /api/v1/auth/login should authenticate successfully', async ({ request }) => {
+  const token = await loginAndGetToken(request);
+  expect(token).toBeTruthy();
 });
 
 test('GET /api/v1/students should return a page of students', async ({ request }) => {
-  const token = process.env.API_TOKEN;
+  const token = await loginAndGetToken(request);
 
-  if (!token) {
-    throw new Error('API_TOKEN must be set in .env');
-  }
-
-  const response = await request.get(
-    'https://api-production-0475e4e4.up.railway.app/api/v1/students',
-    {
-      params: {
-        q: '',
-        page: 0,
-        size: 5,
-      },
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
+  const response = await request.get('/api/v1/students', {
+    params: {
+      q: '',
+      page: 0,
+      size: 5,
     },
-  );
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/json');
