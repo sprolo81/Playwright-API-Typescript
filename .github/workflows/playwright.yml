@@ -29,6 +29,7 @@ jobs:
         env:
           AUTH_EMAIL: ${{ secrets.AUTH_EMAIL }}
           AUTH_PASSWORD: ${{ secrets.AUTH_PASSWORD }}
+          API_TOKEN: ${{ secrets.API_TOKEN }}
         run: npm run test:api
 
       - name: Upload Playwright report
