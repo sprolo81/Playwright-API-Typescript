@@ -28,8 +28,9 @@ async function loginAndGetToken(request: APIRequestContext): Promise<string> {
   ) {
     throw new Error('Login response must include a non-empty "accessToken" string');
   }
-
+  console.log('Token capturado:', body.accessToken);
   return body.accessToken;
+
 }
 
 test('POST /api/v1/auth/login should authenticate successfully', async ({ request }) => {
@@ -51,6 +52,8 @@ test('GET /api/v1/students should return a page of students', async ({ request }
     },
   });
 
+  const body = await response.json();
+  console.log('Estudiantes:', JSON.stringify(body, null, 2));
   expect(response.status()).toBe(200);
   expect(response.headers()['content-type']).toContain('application/json');
 });
